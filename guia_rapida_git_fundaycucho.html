@@ -47,7 +47,105 @@ git config --global credential.helper cache
     </section>
 
     <section>
-      <h2>3. Comandos esenciales (cheat-sheet)</h2>
+      <h2>3. Configuración de llaves SSH para GitHub</h2>
+      <p>Las llaves SSH permiten conectarse a GitHub sin necesidad de introducir usuario y contraseña en cada operación. A continuación se explica cómo configurarlas en Debian/Linux y Windows.</p>
+      
+      <h3>3.1. Configuración en Debian/Linux</h3>
+      <p><strong>Paso 1:</strong> Generar la llave SSH</p>
+      <pre><code># Generar llave SSH (reemplaza con tu email de GitHub)
+ssh-keygen -t ed25519 -C "tu@correo.com"
+
+# Si tu sistema no soporta ed25519, usa RSA:
+# ssh-keygen -t rsa -b 4096 -C "tu@correo.com"
+
+# Presiona Enter para aceptar la ubicación por defecto (~/.ssh/id_ed25519)
+# Opcionalmente, ingresa una contraseña para mayor seguridad</code></pre>
+
+      <p><strong>Paso 2:</strong> Iniciar el agente SSH y añadir la llave</p>
+      <pre><code># Iniciar el agente SSH en segundo plano
+eval "$(ssh-agent -s)"
+
+# Añadir tu llave privada al agente
+ssh-add ~/.ssh/id_ed25519</code></pre>
+
+      <p><strong>Paso 3:</strong> Copiar la llave pública</p>
+      <pre><code># Mostrar la llave pública en terminal
+cat ~/.ssh/id_ed25519.pub
+
+# O copiarla directamente al portapapeles (si tienes xclip)
+sudo apt-get install xclip
+xclip -selection clipboard < ~/.ssh/id_ed25519.pub</code></pre>
+
+      <h3>3.2. Configuración en Windows</h3>
+      <p><strong>Paso 1:</strong> Generar la llave SSH (usando PowerShell o Git Bash)</p>
+      <pre><code># Abrir PowerShell o Git Bash y ejecutar:
+ssh-keygen -t ed25519 -C "tu@correo.com"
+
+# Si tu sistema no soporta ed25519, usa RSA:
+# ssh-keygen -t rsa -b 4096 -C "tu@correo.com"
+
+# Presiona Enter para aceptar la ubicación por defecto (C:\Users\TuUsuario\.ssh\id_ed25519)
+# Opcionalmente, ingresa una contraseña</code></pre>
+
+      <p><strong>Paso 2:</strong> Iniciar el agente SSH (PowerShell como Administrador)</p>
+      <pre><code># Configurar el servicio ssh-agent para inicio automático
+Get-Service ssh-agent | Set-Service -StartupType Automatic
+
+# Iniciar el servicio
+Start-Service ssh-agent
+
+# Añadir tu llave privada
+ssh-add C:\Users\TuUsuario\.ssh\id_ed25519</code></pre>
+
+      <p class="note"><strong>Alternativa en Git Bash:</strong> Si usas Git Bash en Windows, puedes usar los mismos comandos que en Linux: <code>eval "$(ssh-agent -s)"</code> y <code>ssh-add ~/.ssh/id_ed25519</code></p>
+
+      <p><strong>Paso 3:</strong> Copiar la llave pública</p>
+      <pre><code># En PowerShell:
+Get-Content C:\Users\TuUsuario\.ssh\id_ed25519.pub | Set-Clipboard
+
+# O simplemente mostrarla:
+cat C:\Users\TuUsuario\.ssh\id_ed25519.pub
+
+# En Git Bash:
+cat ~/.ssh/id_ed25519.pub | clip</code></pre>
+
+      <h3>3.3. Añadir la llave SSH a GitHub (ambos sistemas)</h3>
+      <ol>
+        <li>Ir a GitHub → <strong>Settings</strong> (Configuración de tu perfil)</li>
+        <li>En el menú lateral, seleccionar <strong>SSH and GPG keys</strong></li>
+        <li>Clic en <strong>New SSH key</strong></li>
+        <li>Poner un título descriptivo (ej: "Laptop Debian" o "PC Windows Trabajo")</li>
+        <li>Pegar la llave pública copiada en el campo "Key"</li>
+        <li>Clic en <strong>Add SSH key</strong></li>
+      </ol>
+
+      <h3>3.4. Verificar la conexión</h3>
+      <pre><code># Probar la conexión SSH con GitHub
+ssh -T git@github.com
+
+# Deberías ver un mensaje como:
+# Hi usuario! You've successfully authenticated, but GitHub does not provide shell access.</code></pre>
+
+      <h3>3.5. Usar SSH en lugar de HTTPS</h3>
+      <p>Al clonar repositorios, usa la URL SSH en lugar de HTTPS:</p>
+      <pre><code># HTTPS (requiere token)
+git clone https://github.com/ORGANIZACION/REPO.git
+
+# SSH (usa tu llave SSH)
+git clone git@github.com:ORGANIZACION/REPO.git</code></pre>
+
+      <p>Para cambiar un repositorio existente de HTTPS a SSH:</p>
+      <pre><code># Ver la URL actual
+git remote -v
+
+# Cambiar a SSH
+git remote set-url origin git@github.com:ORGANIZACION/REPO.git</code></pre>
+
+      <p class="note"><strong>Ventaja de SSH:</strong> Una vez configurado, no necesitas introducir credenciales en cada push/pull. Es más seguro y conveniente que usar tokens de acceso personal.</p>
+    </section>
+
+    <section>
+      <h2>4. Comandos esenciales (cheat-sheet)</h2>
       <div class="grid">
         <div>
           <h3>Inicializar / clonar</h3>
@@ -100,7 +198,7 @@ git push --force-with-lease origin feature/login</code></pre>
     </section>
 
     <section>
-      <h2>4. Ejemplo de flujo de trabajo (branching) — recomendado</h2>
+      <h2>5. Ejemplo de flujo de trabajo (branching) — recomendado</h2>
       <ol>
         <li>Tener ramas principales: <code>main</code> (producción) y <code>develop</code> (integración).</li>
         <li>Para cada ticket en Trello crear una rama: <code>feature/TICKET-123-nombre</code>.</li>
@@ -117,7 +215,7 @@ git push --force-with-lease origin feature/login</code></pre>
     </section>
 
     <section>
-      <h2>5. Ejemplo práctico: Trello → GitHub → merge a <code>main</code></h2>
+      <h2>6. Ejemplo práctico: Trello → GitHub → merge a <code>main</code></h2>
       <p>Supongamos la tarjeta Trello <strong>TICKET-123: Login seguro</strong>. Paso a paso:</p>
       <pre><code># 1) Crear rama basada en ticket
 git checkout -b feature/TICKET-123-login-seguro
@@ -137,7 +235,7 @@ git push -u origin feature/TICKET-123-login-seguro
     </section>
 
     <section>
-      <h2>6. Ejemplos de mensajes de commit (buenas prácticas)</h2>
+      <h2>7. Ejemplos de mensajes de commit (buenas prácticas)</h2>
       <ul>
         <li><strong>Formato:</strong> <code>TICKET-123: verbo en presente - descripción concisa</code></li>
         <li>Ejemplos buenos:
@@ -156,7 +254,7 @@ git push -u origin feature/TICKET-123-login-seguro
     </section>
 
     <section>
-      <h2>7. Archivos útiles y .gitignore</h2>
+      <h2>8. Archivos útiles y .gitignore</h2>
       <p>Ejemplo de <code>.gitignore</code> para proyectos Node/Python:</p>
       <pre><code># Node.js
 node_modules/
@@ -171,7 +269,7 @@ __pycache__/
     </section>
 
     <section>
-      <h2>8. Resolución de conflictos (pasos rápidos)</h2>
+      <h2>9. Resolución de conflictos (pasos rápidos)</h2>
       <ol>
         <li>Hacer <code>git fetch</code> y <code>git status</code>.</li>
         <li>Intentar <code>git merge</code> y revisar archivos con conflicto.</li>
@@ -181,7 +279,7 @@ __pycache__/
     </section>
 
     <section>
-      <h2>9. Flujo sugerido de Pull Requests</h2>
+      <h2>10. Flujo sugerido de Pull Requests</h2>
       <ul>
         <li>Título del PR: <code>TICKET-123: breve descripción</code></li>
         <li>Descripción: qué soluciona, cómo probarlo, capturas si aplica, enlace a la tarjeta Trello.</li>
@@ -191,7 +289,7 @@ __pycache__/
     </section>
 
     <section>
-      <h2>10. Checklist rápido antes de crear PR</h2>
+      <h2>11. Checklist rápido antes de crear PR</h2>
       <ul>
         <li>¿Se pasó lint y pruebas locales?</li>
         <li>¿El commit está atómico y con buen mensaje?</li>
@@ -201,7 +299,7 @@ __pycache__/
     </section>
 
     <section>
-      <h2>11. Cómo subir este archivo HTML al repositorio</h2>
+      <h2>12. Cómo subir este archivo HTML al repositorio</h2>
       <p>Si ya tienes clonado el repo de la organización, copia este archivo al directorio del proyecto y ejecuta:</p>
       <pre><code>git add guia-rapida-git-fundaycucho.html
 git commit -m "DOCS: añade guía rápida de comandos Git"
@@ -210,7 +308,7 @@ git push origin develop</code></pre>
     </section>
 
     <section>
-      <h2>12. Recursos y enlaces rápidos</h2>
+      <h2>13. Recursos y enlaces rápidos</h2>
       <ul>
         <li>Documentación oficial Git: <a href="https://git-scm.com/">git-scm.com</a></li>
         <li>Guía de GitHub: <a href="https://docs.github.com/">docs.github.com</a></li>
