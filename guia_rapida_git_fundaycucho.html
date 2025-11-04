@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Guía rápida de comandos Git — Fundaycucho</title>
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;line-height:1.6;color:#222;margin:0;padding:0;background:#f7f8fb}
+    header{background:#0b5cff;color:#fff;padding:28px 20px}
+    .container{max-width:900px;margin:24px auto;background:#fff;padding:22px;border-radius:10px;box-shadow:0 6px 24px rgba(13,30,70,0.08)}
+    h1,h2,h3{margin:0 0 12px}
+    pre{background:#0f1724;color:#dbeafe;padding:12px;border-radius:6px;overflow:auto}
+    code{font-family:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .note{background:#eef2ff;border-left:4px solid #7c3aed;padding:10px;border-radius:6px}
+    ul{margin:8px 0 16px;padding-left:20px}
+    .footer{font-size:13px;color:#666;margin-top:20px}
+    .badge{display:inline-block;background:#eef2ff;color:#0b5cff;padding:6px 10px;border-radius:999px;font-weight:600}
+    .muted{color:#555;font-size:14px}
+    .cmd{display:block;padding:10px 12px;margin:8px 0;border-radius:6px;background:#f3f4f6;border:1px solid #e6e7eb}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Guía rápida de comandos <span class="badge">Git & GitHub</span></h1>
+      <p class="muted">Archivo listo para subir al repositorio de <strong>Fundaycucho</strong>. Incluye ejemplos, buenas prácticas y flujo Trello → GitHub → merge a <code>main</code>.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>1. Resumen rápido</h2>
+      <p>Esta guía contiene lo esencial para iniciarse con Git y GitHub: configuración, comandos comunes, ejemplo de flujo de ramas y buenas prácticas de commits. También muestra cómo relacionar tarjetas de Trello con ramas/commits.</p>
+    </section>
+
+    <section>
+      <h2>2. Configuración inicial</h2>
+      <p>Configura tu identidad local y el helper de credenciales (reemplaza con tus datos):</p>
+      <pre><code>git config --global user.name "Tu Nombre"
+git config --global user.email "tu@correo.com"
+# Cached credentials (opcional)
+git config --global credential.helper cache
+# O para macOS Keychain
+# git config --global credential.helper osxkeychain</code></pre>
+      <p class="note">Si usan autenticación con token personal (PAT) en GitHub, usa el token en lugar de la contraseña al hacer <code>git push</code>.</p>
+    </section>
+
+    <section>
+      <h2>3. Comandos esenciales (cheat-sheet)</h2>
+      <div class="grid">
+        <div>
+          <h3>Inicializar / clonar</h3>
+          <pre><code># Inicializar repo local
+git init
+
+# Clonar un repo remoto
+git clone https://github.com/ORGANIZACION/REPO.git</code></pre>
+        </div>
+        <div>
+          <h3>Estado / staging / commit</h3>
+          <pre><code>git status
+git add archivo.txt        # añadir un archivo
+git add .                  # añadir todos los cambios
+git commit -m "Mensaje claro y descriptivo"
+
+git log --oneline --graph --all  # ver historial compacto</code></pre>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <h3>Ramas</h3>
+          <pre><code>git branch             # listar ramas
+git branch feature/login
+git checkout feature/login   # cambiar de rama
+# o combinado
+git checkout -b feature/login</code></pre>
+        </div>
+        <div>
+          <h3>Sincronizar</h3>
+          <pre><code># subir rama al remoto
+git push -u origin feature/login
+
+# actualizar rama local con remoto
+git pull origin develop</code></pre>
+        </div>
+      </div>
+
+      <h3>Merge y rebase (cuando usar)</h3>
+      <pre><code># merge (fácil de entender y registrar)
+git checkout develop
+git merge feature/login
+
+# rebase (mantiene historial lineal)
+git checkout feature/login
+git rebase develop
+# luego push (force-push si reescribiste history)
+git push --force-with-lease origin feature/login</code></pre>
+    </section>
+
+    <section>
+      <h2>4. Ejemplo de flujo de trabajo (branching) — recomendado</h2>
+      <ol>
+        <li>Tener ramas principales: <code>main</code> (producción) y <code>develop</code> (integración).</li>
+        <li>Para cada ticket en Trello crear una rama: <code>feature/TICKET-123-nombre</code>.</li>
+        <li>Trabajar localmente, commits pequeños y atómicos.</li>
+        <li>Push de la rama al remoto y crear un Pull Request (PR) hacia <code>develop</code>.</li>
+        <li>Revisión de código (al menos 1 revisor), aprobar y mergear.
+          <ul>
+            <li>Si todo está estable, fusionar <code>develop</code> en <code>main</code> y etiquetar versión (<code>git tag -a v1.2.0 -m "v1.2.0"</code>).</li>
+          </ul>
+        </li>
+      </ol>
+
+      <p class="note">Convención de nombres: <code>feature/</code>, <code>bugfix/</code>, <code>hotfix/</code>, siempre incluir ID del ticket (p. ej. <code>feature/TICKET-45-login</code>).</p>
+    </section>
+
+    <section>
+      <h2>5. Ejemplo práctico: Trello → GitHub → merge a <code>main</code></h2>
+      <p>Supongamos la tarjeta Trello <strong>TICKET-123: Login seguro</strong>. Paso a paso:</p>
+      <pre><code># 1) Crear rama basada en ticket
+git checkout -b feature/TICKET-123-login-seguro
+
+# 2) Implementar cambios, probar localmente
+# 3) Añadir y commitear
+git add .
+git commit -m "TICKET-123: implementa validación de password y rate-limit"
+
+# 4) Subir la rama
+git push -u origin feature/TICKET-123-login-seguro
+
+# 5) En GitHub crear PR -> target: develop. En PR poner enlace a la tarjeta Trello.
+# 6) Revisión, aprobar, merge (Squash o Merge según política).
+
+# 7) Pasar tarjeta Trello a "En revisión" -> luego a "Completado" cuando mergeado a main</code></pre>
+    </section>
+
+    <section>
+      <h2>6. Ejemplos de mensajes de commit (buenas prácticas)</h2>
+      <ul>
+        <li><strong>Formato:</strong> <code>TICKET-123: verbo en presente - descripción concisa</code></li>
+        <li>Ejemplos buenos:
+          <ul>
+            <li><code>TICKET-34: agrega validación de email en formulario de registro</code></li>
+            <li><code>TICKET-45: corrige overflow en la lista de usuarios</code></li>
+          </ul>
+        </li>
+        <li>Ejemplos malos:
+          <ul>
+            <li><code>arreglos</code></li>
+            <li><code>cambios varios</code></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. Archivos útiles y .gitignore</h2>
+      <p>Ejemplo de <code>.gitignore</code> para proyectos Node/Python:</p>
+      <pre><code># Node.js
+node_modules/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.env</code></pre>
+
+      <p class="note">Asegúrense de no subir credenciales. Usar secrets en GitHub Actions o variables de entorno en servidores.</p>
+    </section>
+
+    <section>
+      <h2>8. Resolución de conflictos (pasos rápidos)</h2>
+      <ol>
+        <li>Hacer <code>git fetch</code> y <code>git status</code>.</li>
+        <li>Intentar <code>git merge</code> y revisar archivos con conflicto.</li>
+        <li>Editar manualmente las marcas <<<<<<< HEAD ... ======= ... >>>>>>> branch.</li>
+        <li>Probar localmente, luego <code>git add</code> y <code>git commit</code>.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>9. Flujo sugerido de Pull Requests</h2>
+      <ul>
+        <li>Título del PR: <code>TICKET-123: breve descripción</code></li>
+        <li>Descripción: qué soluciona, cómo probarlo, capturas si aplica, enlace a la tarjeta Trello.</li>
+        <li>Asignar revisor(es), etiquetar reviewers y esperar aprobación.</li>
+        <li>Usar la opción de merge que aplique a la política del repo (Squash para historial limpio, Merge para preservar commits).</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>10. Checklist rápido antes de crear PR</h2>
+      <ul>
+        <li>¿Se pasó lint y pruebas locales?</li>
+        <li>¿El commit está atómico y con buen mensaje?</li>
+        <li>¿Se añadió la referencia al ticket Trello?</li>
+        <li>¿Se actualizó la documentación si aplica?</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>11. Cómo subir este archivo HTML al repositorio</h2>
+      <p>Si ya tienes clonado el repo de la organización, copia este archivo al directorio del proyecto y ejecuta:</p>
+      <pre><code>git add guia-rapida-git-fundaycucho.html
+git commit -m "DOCS: añade guía rápida de comandos Git"
+git push origin develop</code></pre>
+      <p>O sube directamente a GitHub usando la interfaz web: <em>Agregar archivo → Upload files</em>.</p>
+    </section>
+
+    <section>
+      <h2>12. Recursos y enlaces rápidos</h2>
+      <ul>
+        <li>Documentación oficial Git: <a href="https://git-scm.com/">git-scm.com</a></li>
+        <li>Guía de GitHub: <a href="https://docs.github.com/">docs.github.com</a></li>
+        <li>Trello: <a href="https://trello.com/">trello.com</a></li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      <p>Creado para <strong>Fundaycucho</strong> — Si quieres que actualice el nombre del repositorio (por ejemplo <code>fundaycucho</code> o <code>fundayacuyo</code>) con la URL exacta, indícala y lo actualizo.</p>
+    </footer>
+  </main>
+</body>
+</html>
